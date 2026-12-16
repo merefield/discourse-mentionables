@@ -65,8 +65,14 @@ name. For example, use `book` and `#2563eb` for a handbook. With
 `mentionables_pro_click_to_preview` enabled, clicking or tapping a pill opens its
 preview; the **Open original page** link in the preview takes you to the target.
 
-The Pro plugin extension is available for my **monthly** GitHub sponsors.
-[Sponsor me here](https://github.com/sponsors/merefield) to gain access to Pro :heart:
+Pro requires an active [monthly sponsorship on GitHub](https://github.com/sponsors/merefield).
+
+- Individuals and independent communities qualify at **Bronze ($7/month)** or above.
+- Businesses and institutions need **Silver ($40/month)** or above.
+
+If you represent a **business or institution** or sponsor through a GitHub
+organisation, please [contact me](https://meta.discourse.org/u/merefield) by private message on
+Discourse Meta. Include your organisation’s name and the GitHub username to invite.
 
 ### Quick setup
 
