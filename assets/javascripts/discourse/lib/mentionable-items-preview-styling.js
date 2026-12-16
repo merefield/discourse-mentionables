@@ -21,10 +21,10 @@ function standalone(span) {
 
 export function linkSeenMentionableItems(element, siteSettings) {
   const items = Site.current().mentionable_items || [];
-  let loadedOneboxes = element.querySelectorAll(
-    "aside.onebox, a.loading-onebox, a.inline-onebox"
+  const coreOneboxes = element.querySelectorAll(
+    "aside.onebox, a.onebox, a.loading-onebox, a.inline-onebox, a.inline-onebox-loading"
   ).length;
-  const restoredUrls = new Set();
+  const mentionUrls = new Set();
   for (const span of element.querySelectorAll("span.mentionable-item")) {
     const item = items.find(
       (candidate) => candidate.slug === span.textContent.slice(1)
@@ -35,32 +35,31 @@ export function linkSeenMentionableItems(element, siteSettings) {
     const anchor = document.createElement("a");
     anchor.href = item.url;
     const isStandalone = standalone(span);
-    anchor.className = isStandalone ? "onebox" : "mentionable-item";
     anchor.target = "_blank";
     anchor.rel = "nofollow ugc noopener";
     const label = document.createElement("span");
     label.textContent = item.name;
     if (!isStandalone) {
+      anchor.className = "mentionable-item";
       anchor.dataset.mentionableSlug = item.slug;
       decorateMentionableLabel(label, item);
     }
     anchor.append(label);
     span.replaceWith(anchor);
 
-    // These anchors are created after Markdown's cached-onebox replacement.
-    // Leave uncached anchors for the composer's contextual, queued loader.
+    // Markdown has already allocated slots to ordinary links. The composer
+    // loader only counts pending links, so reserve cached and new URLs here.
     if (
       isStandalone &&
-      (restoredUrls.has(item.url) ||
-        loadedOneboxes < siteSettings.max_oneboxes_per_post)
+      (mentionUrls.has(item.url) ||
+        coreOneboxes + mentionUrls.size < siteSettings.max_oneboxes_per_post)
     ) {
+      mentionUrls.add(item.url);
       const cached = lookupCache(item.url);
       if (cached) {
         anchor.replaceWith(...domFromString(cached));
-        if (!restoredUrls.has(item.url)) {
-          restoredUrls.add(item.url);
-          loadedOneboxes++;
-        }
+      } else {
+        anchor.className = "onebox";
       }
     }
   }

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # name: discourse-mentionables
 # about: Allows users to +mention custom data in posts
-# version: 0.9.0
+# version: 0.9.1
 # required_version: 2026.10.0-latest
 # authors: Robert Barrow, Angus McLeod
 # url: https://github.com/merefield/discourse-mentionables
