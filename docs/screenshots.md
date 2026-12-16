@@ -13,7 +13,8 @@ disabled for this scenario so the images show the base plugin's behaviour.
 
 Use a current Discourse development checkout with the plugin symlinked into
 `plugins/discourse-mentionables`, a prepared **test** database, built frontend
-assets, and Discourse's Playwright browser installed. From the Discourse root:
+assets, and Chromium installed for system tests. Run this from the
+Discourse root.
 
 ```sh
 MENTIONABLES_SCREENSHOTS=1 LOAD_PLUGINS=1 bin/rspec plugins/discourse-mentionables/spec/system/document_mentionables_spec.rb
