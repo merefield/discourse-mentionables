@@ -1,3 +1,6 @@
+> [!NOTE]
+> We don’t accept pull requests. To report a problem or request a feature, please [open a GitHub issue](https://github.com/merefield/discourse-mentionables/issues/new).
+
 # Discourse Mentionables
 
 Mentionables turns a table in a Discourse topic into a dataset people can mention. Its
