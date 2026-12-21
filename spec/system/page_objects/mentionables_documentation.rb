@@ -34,6 +34,8 @@ module PageObjects
           scroll_x, scroll_y, scale = browser_page.evaluate(<<~JS)
             async () => {
               await document.fonts.ready;
+              // The DOM can be ready before Chromium paints the table or hover card.
+              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
               await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {})));
               for (const animation of document.getAnimations()) {
                 if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) {
