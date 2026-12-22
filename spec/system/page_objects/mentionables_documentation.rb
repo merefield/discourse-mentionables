@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
+require "base64"
+
 module PageObjects
   module Pages
     class MentionablesDocumentation < PageObjects::Pages::Base
       def prepare_viewport
-        page.driver.with_playwright_page do |browser_page|
-          browser_page.viewport_size = { width: 1280, height: 960 }
-        end
+        page.current_window.resize_to(1280, 960)
       end
 
       def has_source_table?
@@ -22,25 +22,39 @@ module PageObjects
         region =
           case name
           when "source-table"
-            { x: 300, y: 60, width: 900, height: 390 }
+            { x: 270, y: 60, width: 930, height: 390 }
           when "import-report"
-            { x: 300, y: 120, width: 970, height: 650 }
+            { x: 270, y: 120, width: 1000, height: 650 }
           when "onebox-preview"
-            { x: 300, y: 60, width: 960, height: 490 }
+            { x: 270, y: 60, width: 990, height: 460 }
           when "composer-autocomplete"
             { x: 0, y: 660, width: 1280, height: 300 }
           end
-        page.driver.with_playwright_page do |browser_page|
-          browser_page.evaluate(<<~JS)
+        page.driver.with_browser_page do |browser_page|
+          scroll_x, scroll_y, scale = browser_page.evaluate(<<~JS)
             async () => {
               await document.fonts.ready;
+              // The DOM can be ready before Chromium paints the table or hover card.
+              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
               await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {})));
+              for (const animation of document.getAnimations()) {
+                if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) {
+                  animation.finish();
+                }
+              }
+              return [window.scrollX, window.scrollY, 1 / window.devicePixelRatio];
             }
           JS
-          browser_page.screenshot(
-            path: File.join(directory, "#{name}.png"),
-            animations: "disabled",
-            clip: region,
+          # Chromium clips in document coordinates, even for a scrolled viewport.
+          clip = region.merge(x: region[:x] + scroll_x, y: region[:y] + scroll_y, scale: scale)
+          screenshot =
+            browser_page.command(
+              "Page.captureScreenshot",
+              { format: "png", clip: clip, captureBeyondViewport: true },
+            )
+          File.binwrite(
+            File.join(directory, "#{name}.png"),
+            Base64.strict_decode64(screenshot.fetch("data")),
           )
         end
       end

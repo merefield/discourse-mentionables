@@ -159,7 +159,16 @@ tables; existing configured Google imports retain their selection on upgrade.
 | Optional coloured icons from either import source      |         —          |              Yes               |
 | Click or tap to open previews on desktop and touch     |         —          |            Optional            |
 
-Pro requires the base plugin to be installed alongside it.
+Install the Pro extension alongside the base plugin.
+
+Pro requires an active [monthly sponsorship on GitHub](https://github.com/sponsors/merefield).
+
+- Individuals and independent communities qualify at **Bronze ($7/month)** or above.
+- Businesses and institutions need **Silver ($40/month)** or above.
+
+If you represent a **business or institution** or sponsor through a GitHub
+organisation, please [contact me](https://meta.discourse.org/u/merefield) by private message on
+Discourse Meta. Include your organisation’s name and the GitHub username to invite.
 
 ## Import and use your data
 

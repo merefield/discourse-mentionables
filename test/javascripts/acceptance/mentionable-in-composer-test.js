@@ -19,6 +19,12 @@ acceptance("Mentionables | composer", function (needs) {
         slug: "example-book",
         url: "https://example.com/book",
       },
+      {
+        id: 2,
+        name: "Reading list",
+        slug: "reading-list",
+        url: "https://example.com/list",
+      },
     ],
   });
   let oneboxRequests;
@@ -75,6 +81,37 @@ acceptance("Mentionables | composer", function (needs) {
     assert.dom(".d-editor-preview aside.onebox h3").hasText("Book preview");
     assert.dom(".d-editor-preview a.onebox").doesNotExist();
     assert.strictEqual(oneboxRequests.length, 1, "reuses the loaded template");
+  });
+
+  test("keeps a standalone mention clickable when previews are disabled", async function (assert) {
+    this.siteSettings.max_oneboxes_per_post = 0;
+    await visit("/");
+    await click("#create-topic");
+    await fillIn(".d-editor-input", "+example-book");
+
+    assert.dom(".d-editor-preview .onebox").doesNotExist();
+    assert
+      .dom('.d-editor-preview a[href="https://example.com/book"]')
+      .hasText("Example book");
+    assert.strictEqual(oneboxRequests.length, 0);
+  });
+
+  test("counts a pending mention before a cached mention", async function (assert) {
+    this.siteSettings.max_oneboxes_per_post = 1;
+    await visit("/");
+    await click("#create-topic");
+    await fillIn(".d-editor-input", "+example-book");
+    assert.dom(".d-editor-preview aside.onebox").exists({ count: 1 });
+
+    await fillIn(".d-editor-input", "+reading-list\n\n+example-book");
+    assert.dom(".d-editor-preview aside.onebox").exists({ count: 1 });
+    assert
+      .dom('.d-editor-preview a[href="https://example.com/book"]')
+      .hasText("Example book");
+    assert.deepEqual(
+      oneboxRequests.map(({ url }) => url),
+      ["https://example.com/book", "https://example.com/list"]
+    );
   });
 
   test("passes the replied-to topic to the core onebox loader", async function (assert) {
@@ -188,6 +225,29 @@ acceptance("Mentionables | restricted category oneboxes", function (needs) {
     );
   });
 
+  test("reserves a slot for a pending ordinary link before loading a mention", async function (assert) {
+    this.siteSettings.max_oneboxes_per_post = 1;
+    await visit("/");
+    await click("#create-topic");
+    await fillIn("#reply-title", "Staff resources to keep handy");
+    await selectKit(".category-chooser").expand();
+    await selectKit(".category-chooser").selectRowByValue(42);
+    await fillIn(".d-editor-input", `+staff-handbook\n\n${ordinaryUrl}`);
+
+    assert.dom(".d-editor-preview aside.onebox").exists({ count: 1 });
+    assert
+      .dom(".d-editor-preview aside.onebox h3")
+      .hasText("Staff calendar preview");
+    assert
+      .dom(`.d-editor-preview a[href="${handbookUrl}"]`)
+      .hasText("Staff handbook")
+      .doesNotHaveClass("onebox");
+    assert.deepEqual(
+      oneboxRequests.map(({ url }) => url),
+      [ordinaryUrl]
+    );
+  });
+
   test("keeps cached mentions within the core onebox limit", async function (assert) {
     await visit("/");
     await click("#create-topic");
@@ -207,7 +267,10 @@ acceptance("Mentionables | restricted category oneboxes", function (needs) {
     assert
       .dom(".d-editor-preview aside.onebox h3")
       .hasText("Staff calendar preview");
-    assert.dom(".d-editor-preview a.onebox").hasAttribute("href", handbookUrl);
+    assert
+      .dom(`.d-editor-preview a[href="${handbookUrl}"]`)
+      .hasText("Staff handbook")
+      .doesNotHaveClass("onebox");
     assert.strictEqual(
       oneboxRequests.length,
       2,
